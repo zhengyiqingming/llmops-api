@@ -71,7 +71,7 @@ class AssistantAgentService(BaseService):
         llm = Chat(
             model="deepseek-v4-flash",
             temperature=0.8,  # temperature=0.8 是大模型（LLM）采样时的一个随机性/创造性参数。简单说：值越高，输出越随机、越发散；值越低，输出越确定、越保守。
-            features=[ModelFeature.TOOL_CALL, ModelFeature.AGENT_THOUGHT],
+            features=[ModelFeature.TOOL_CALL, ModelFeature.AGENT_THOUGHT, ModelFeature.IMAGE_INPUT],
             metadata={}
         )
 
