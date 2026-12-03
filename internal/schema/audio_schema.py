@@ -23,7 +23,6 @@ class AudioToTextReq(FlaskForm):
 
 class MessageToAudioReq(FlaskForm):
     """消息转流式事件语音请求结构"""
-    is_debug = BooleanField("is_debug", default=False)
     message_id = StringField("message_id", validators=[
         DataRequired(message="消息id不能为空"),
     ])

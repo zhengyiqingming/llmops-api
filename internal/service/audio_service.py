@@ -66,10 +66,10 @@ class AudioService(BaseService):
 
         return text
 
-    def message_to_audio(self, req: MessageToAudioReq, account: Account) -> Generator:
+    def message_to_audio(self, message_id: UUID, account: Account) -> Generator:
         """将消息转换成流式事件输出语音"""
         # 1.根据传递的消息id获取消息并校验权限
-        message = self.get(Message, req.message_id.data)
+        message = self.get(Message, message_id)
         if not message or message.is_deleted or message.answer.strip() == "" or message.created_by != account.id:
             raise NotFoundException("该消息不存在，请核实后重试")
 
@@ -78,34 +78,34 @@ class AudioService(BaseService):
         if conversation is None or conversation.is_deleted or conversation.created_by != account.id:
             raise NotFoundException("该消息会话不存在，请核实后重试")
 
-        # 3.根据会话信息获取会话归属的应用
-        app = self.get(App, conversation.app_id)
-        if not app:
-            raise NotFoundException("该消息会话归属应用不存在或校验失败，请核实后重试")
-        if req.is_debug.data is True and app.account_id != account.id:
-            raise NotFoundException("该消息会话归属的应用不存在或校验失败，请核实后重试")
-        if req.is_debug.data is False and app.status != AppStatus.PUBLISHED:
-            raise NotFoundException("该消息会话归属的应用未发布，请核实后重试")
+        # 3.定义文本转语音启动配置、音色，默认为开启+echo音色
+        enable = True
+        voice = "stella"
 
-        # 4.根据状态获取不同的配置并判断是否开启文字转语音
-        app_config: Union[AppConfig, AppConfigVersion] = (
-            app.draft_app_config
-            if req.is_debug.data
-            else app.app_config
-        )
-        text_to_speech = app_config.text_to_speech
-        if not text_to_speech or text_to_speech.get("enable", False) is False:
-            raise FailException("该应用未开启文字转语音功能，请核实后重试")
-        voice = text_to_speech.get("voice", "")
-        if not voice:
-            raise FailException("Agent应用音色获取失败，请核实后重试")
+        # 4.根据会话信息获取会话归属的应用
+        if message.invoke_from in [InvokeFrom.WEB_APP, InvokeFrom.DEBUGGER]:
+            app = self.get(App, conversation.app_id)
+            if not app:
+                raise NotFoundException("该消息会话归属应用不存在或校验失败，请核实后重试")
+            if message.invoke_from == InvokeFrom.DEBUGGER is True and app.account_id != account.id:
+                raise NotFoundException("该消息会话归属的应用不存在或校验失败，请核实后重试")
+            if message.invoke_from == InvokeFrom.WEB_APP is True and app.status != AppStatus.PUBLISHED:
+                raise NotFoundException("该消息会话归属的应用未发布，请核实后重试")
 
-        # DeepSeek TTS 仅支持 stella / tide
-        if voice not in ("stella", "tide"):
-            # 如果数据库里存的是 OpenAI 音色，可以降级到默认 stella，
-            # 或者直接抛错要求用户重新选择。这里选择降级以保证可用性。
-            voice = "stella"
+            # 4.根据状态获取不同的配置并判断是否开启文字转语音
+            app_config: Union[AppConfig, AppConfigVersion] = (
+                app.draft_app_config
+                if message.invoke_from == InvokeFrom.DEBUGGER
+                else app.app_config
+            )
+            text_to_speech = app_config.text_to_speech
+            enable = text_to_speech.get("enable", False)
+            voice = text_to_speech.get("voice", "stella")
+        elif message.invoke_from == InvokeFrom.SERVICE_API:
+            raise NotFoundException("开放API消息不支持文本转语音服务")
 
+        if enable is False:
+            raise FailException("该应用未开始文字转语音功能，请核实后重试")
         # 5.调用tts服务将消息answer转换成流式事件输出语音
         try:
             response = requests.post(

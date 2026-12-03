@@ -43,6 +43,6 @@ class AudioHandler:
             return validate_error_json(req.errors)
 
         # 2.调用服务获取流式事件输出
-        response = self.audio_service.message_to_audio(req, current_user)
+        response = self.audio_service.message_to_audio(req.message_id.data, current_user)
 
         return compact_generate_response(response)
