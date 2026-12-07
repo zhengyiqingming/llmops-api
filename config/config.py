@@ -57,6 +57,12 @@ class Config:
             "task_ignore_result": _get_bool_env("CELERY_TASK_IGNORE_RESULT"),
             "result_expires": int(_get_env("CELERY_RESULT_EXPIRES")),
             "broker_connection_retry_on_startup": _get_bool_env("CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP"),
+            "imports": [
+                "internal.task.app_task",
+                "internal.task.dataset_task",
+                "internal.task.document_task",
+                # 加上其他所有任务文件
+            ],
         }
 
         # 辅助Agent智能体应用id标识
