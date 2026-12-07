@@ -38,6 +38,7 @@ from .analysis_service import AnalysisService
 from .web_app_service import WebAppService
 from .audio_service import AudioService
 from .platform_service import PlatformService
+from .wechat_service import WechatService
 
 __all__ = [
     "BaseService",
@@ -72,5 +73,6 @@ __all__ = [
     "AnalysisService",
     "WebAppService",
     "AudioService",
-    "PlatformService"
+    "PlatformService",
+    "WechatService",
 ]

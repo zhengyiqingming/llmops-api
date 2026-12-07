@@ -33,6 +33,7 @@ from internal.handler import (
     ConversationHandler,
     AudioHandler,
     PlatformHandler,
+    WechatHandler,
 )
 
 
@@ -62,6 +63,7 @@ class Router:
     conversation_handler: ConversationHandler
     audio_handler: AudioHandler
     platform_handler: PlatformHandler
+    wechat_handler: WechatHandler
 
     def register_router(self, app: Flask):
         """注册路由"""
@@ -498,6 +500,11 @@ class Router:
             "/platform/<uuid:app_id>/wechat-config",
             methods=["POST"],
             view_func=self.platform_handler.update_wechat_config,
+        )
+        bp.add_url_rule(
+            "/wechat/<uuid:app_id>",
+            methods=["GET", "POST"],
+            view_func=self.wechat_handler.wechat,
         )
 
         # 19.在应用上去注册蓝图
