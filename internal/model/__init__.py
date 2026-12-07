@@ -14,6 +14,7 @@ from .conversation import Conversation, Message, MessageAgentThought
 from .api_key import ApiKey
 from .end_user import EndUser
 from .workflow import Workflow, WorkflowResult
+from .platform import WechatConfig, WechatEndUser, WechatMessage
 
 __all__ = [
     'App', "AppDatasetJoin", "AppConfig", "AppConfigVersion",
@@ -24,4 +25,5 @@ __all__ = [
     "Account", "AccountOAuth",
     "ApiKey", "EndUser",
     "Workflow", "WorkflowResult",
+    "WechatConfig", "WechatEndUser", "WechatMessage"
 ]

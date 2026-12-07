@@ -14,6 +14,7 @@ from typing import Generator, Union
 from uuid import UUID
 
 import requests
+from flask import current_app
 from injector import inject
 from werkzeug.datastructures import FileStorage
 
@@ -83,7 +84,13 @@ class AudioService(BaseService):
         voice = "stella"
 
         # 4.根据会话信息获取会话归属的应用
-        if message.invoke_from in [InvokeFrom.WEB_APP, InvokeFrom.DEBUGGER]:
+        # 新增判断：如果会话的 app_id 是辅助 Agent 的 ID，直接走默认 TTS 配置
+        assistant_agent_id = current_app.config.get("ASSISTANT_AGENT_ID")
+        if str(conversation.app_id) == assistant_agent_id:
+            enable = True
+            voice = "stella"
+        elif message.invoke_from in [InvokeFrom.WEB_APP, InvokeFrom.DEBUGGER]:
+            print("conversation.app_id:", conversation.app_id)
             app = self.get(App, conversation.app_id)
             if not app:
                 raise NotFoundException("该消息会话归属应用不存在或校验失败，请核实后重试")
@@ -136,16 +143,37 @@ class AudioService(BaseService):
                 "audio": "",
             }
             try:
-                # 使用 iter_content 分块读取音频流
-                for chunk in response.iter_content(chunk_size=1024):
+                # 👇 新增：用于存放残余字节的缓冲区
+                buffer = b""
+                for chunk in response.iter_content(chunk_size=2048):
                     if not chunk:
                         continue
-                    data = {**common_data, "audio": base64.b64encode(chunk).decode("utf-8")}
+
+                    # 👇 核心修复：拼接到缓冲区
+                    buffer += chunk
+
+                    # 如果缓冲区字节数为奇数，说明最后一个字节不完整，留给下一次循环
+                    if len(buffer) % 2 != 0:
+                        chunk_to_process = buffer[:-1]  # 取偶数部分
+                        buffer = buffer[-1:]  # 剩下那 1 个字节留底
+                    else:
+                        chunk_to_process = buffer
+                        buffer = b""
+
+                    if not chunk_to_process:
+                        continue
+
+                    data = {**common_data, "audio": base64.b64encode(chunk_to_process).decode("utf-8")}
                     yield f"event: tts_message\ndata: {json.dumps(data)}\n\n"
             except Exception as error:
                 logging.error("DeepSeek TTS 流式读取中断: %(error)s", {"error": error}, exc_info=True)
-                # 可以选择发送一个错误事件，或者直接结束
             finally:
+                # 流结束时，如果 buffer 还有残余（极大概率是 1 个字节），补一个 0x00 字节凑齐
+                if len(buffer) % 2 != 0:
+                    buffer += b'\x00'
+                    data = {**common_data, "audio": base64.b64encode(buffer).decode("utf-8")}
+                    yield f"event: tts_message\ndata: {json.dumps(data)}\n\n"
+
                 yield f"event: tts_end\ndata: {json.dumps(common_data)}\n\n"
 
         # 7.调用tts函数流式事件输出语音数据

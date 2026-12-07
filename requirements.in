@@ -64,3 +64,6 @@ duckduckgo-search==7.2.1
 
 # 老师文件里有，你之前漏掉的补充包
 gunicorn==23.0.0 #类似于flask，用 Python 编写的、用于 UNIX 系统的 WSGI HTTP 服务器，用来“托管”和“运行”你的 Python Web 应用（比如 Flask 或 Django 写的应用）的程序，负责接收来自外部的 HTTP 请求，并把这些请求转交给你的应用代码去处理
+
+# 微信公众号开发
+wechatpy

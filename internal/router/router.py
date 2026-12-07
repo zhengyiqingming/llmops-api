@@ -30,7 +30,9 @@ from internal.handler import (
     AssistantAgentHandler,
     AnalysisHandler,
     WebAppHandler,
-    ConversationHandler, AudioHandler,
+    ConversationHandler,
+    AudioHandler,
+    PlatformHandler,
 )
 
 
@@ -59,6 +61,7 @@ class Router:
     web_app_handler: WebAppHandler
     conversation_handler: ConversationHandler
     audio_handler: AudioHandler
+    platform_handler: PlatformHandler
 
     def register_router(self, app: Flask):
         """注册路由"""
@@ -486,6 +489,17 @@ class Router:
             view_func=self.audio_handler.message_to_audio,
         )
 
-        # 17.在应用上去注册蓝图
+        # 18.第三方平台配置模块
+        bp.add_url_rule(
+            "/platform/<uuid:app_id>/wechat-config",
+            view_func=self.platform_handler.get_wechat_config,
+        )
+        bp.add_url_rule(
+            "/platform/<uuid:app_id>/wechat-config",
+            methods=["POST"],
+            view_func=self.platform_handler.update_wechat_config,
+        )
+
+        # 19.在应用上去注册蓝图
         app.register_blueprint(bp)
         app.register_blueprint(openapi_bp)

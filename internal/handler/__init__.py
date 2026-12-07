@@ -26,6 +26,7 @@ from .analysis_handler import AnalysisHandler
 from .web_app_handler import WebAppHandler
 from .conversation_handler import ConversationHandler
 from .audio_handler import AudioHandler
+from .platform_handler import PlatformHandler
 
 __all__ = [
     'AppHandler',
@@ -49,4 +50,5 @@ __all__ = [
     "WebAppHandler",
     "ConversationHandler",
     "AudioHandler",
+    "PlatformHandler",
 ]
