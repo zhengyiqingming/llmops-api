@@ -13,7 +13,6 @@
   background: "#FFFFFF"
   supported_model_types:
     - chat
-    - completion
 - name: tongyi
   label: 通义千问
   description: 阿里通义千问提供的模型，例如qwen3.7-plus和qwen3.8-max。

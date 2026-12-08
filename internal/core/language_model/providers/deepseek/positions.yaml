@@ -1,4 +1,4 @@
-- deepseek-chat
-- deepseek-reasoner
+- deepseek-chat     #聊天模型
+- deepseek-reasoner #推理模型
 - deepseek-v4-pro
 - deepseek-v4-flash
