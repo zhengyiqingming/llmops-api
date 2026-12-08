@@ -1,5 +1,5 @@
 model: deepseek-v2
-label: 通义千问deepseek-v2:latest
+label: deepseek-v2:latest
 model_type: chat
 features:
   - agent_thought

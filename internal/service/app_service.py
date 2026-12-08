@@ -94,7 +94,7 @@ class AppService(BaseService):
         # 1.创建LLM，用于生成icon提示与预设提示词
         llm = ChatOpenAI(model="deepseek-chat", temperature=0.5)
 
-        # 2.创建DallEApiWrapper包装器
+        # 2.创建qwen_image_wrapper包装器
         qwen_image_wrapper = QwenImageWrapper(api_key=os.getenv("DASHSCOPE_API_KEY"))
 
         # 3.构建生成icon链
