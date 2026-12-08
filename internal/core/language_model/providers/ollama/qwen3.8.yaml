@@ -2,7 +2,7 @@ model: qwen3.8
 label: 通义千问3.8:latest
 model_type: chat
 features:
-  # - tool_call
+  - tool_call
   - agent_thought
 #上下文窗口长度
 context_window: 131072

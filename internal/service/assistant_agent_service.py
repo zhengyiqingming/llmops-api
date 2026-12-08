@@ -36,7 +36,7 @@ from ..schema.assistant_agent_schema import GetAssistantAgentMessageWithPageReq,
 from .faiss_service import FaissService
 from langchain_core.pydantic_v1 import BaseModel, Field
 from internal.task.app_task import auto_create_app
-from internal.core.language_model.providers.deepseek.chat import Chat
+from internal.core.language_model.providers.tongyi.chat import Chat
 
 
 @inject
@@ -67,9 +67,9 @@ class AssistantAgentService(BaseService):
             status=MessageStatus.NORMAL,
         )
 
-        # 4.使用deepseek作为辅助Agent的LLM大脑
+        # 4.使用阿里的通义千问作为辅助Agent的LLM大脑
         llm = Chat(
-            model="deepseek-v4-flash",
+            model="qwen-max",
             temperature=0.8,  # temperature=0.8 是大模型（LLM）采样时的一个随机性/创造性参数。简单说：值越高，输出越随机、越发散；值越低，输出越确定、越保守。
             features=[ModelFeature.TOOL_CALL, ModelFeature.AGENT_THOUGHT, ModelFeature.IMAGE_INPUT],
             metadata={}
