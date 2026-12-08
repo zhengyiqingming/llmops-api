@@ -203,7 +203,7 @@ class WechatService(BaseService):
                 model_instance=llm,
             )
             history = token_buffer_memory.get_history_prompt_messages(
-                message_limit=app_config["dialog_round"],
+                messages_limit=app_config["dialog_round"],
             )
 
             # 3.将草稿配置中的tools转换成LangChain工具
