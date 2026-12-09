@@ -130,10 +130,10 @@ class LanguageModelService(BaseService):
             return self.load_default_language_model()
 
     @classmethod
-    def load_default_language_model(self) -> BaseLanguageModel:
+    def load_default_language_model(cls) -> BaseLanguageModel:
         """加载默认的大语言模型，在模型管理器中获取不到模型，或者出错时，使用默认模型进行兜底"""
         # 1.获取openai服务提供者与模型类
-        provider = self.language_model_manager.get_provider("deepseek")
+        provider = cls.language_model_manager.get_provider("deepseek")
         model_entity = provider.get_model_entity("deepseek-v4-flash")
         model_class = provider.get_model_class(model_entity.model_type)
 
