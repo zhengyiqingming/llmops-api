@@ -551,7 +551,6 @@ class AppService(BaseService):
                 [workflow["id"] for workflow in draft_app_config["workflows"]],
             )
             tools.extend(workflow_tools)
-        print("debug_chat---tools:", tools)
 
         # 10.根据LLM是否支持tool_call决定使用不同的Agent
         agent_class = FunctionCallAgent if ModelFeature.TOOL_CALL in llm.features else ReACTAgent

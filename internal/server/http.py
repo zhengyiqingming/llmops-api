@@ -86,10 +86,8 @@ class Http(Flask):
             ))
         # 3.如果不是我们的自定义异常，则可能是程序、数据库抛出的异常，也可以提取信息，设置为FALI状态码
         if self.debug or os.getenv("FLASK_ENV") == "development":
-            print(os.getenv("FLASK_ENV"))
             return error
         else:
-            print(os.getenv("FLASK_ENV"))
             return json(Response(
                 code=HttpCode.FAIL,
                 message=str(error),

@@ -80,7 +80,6 @@ class LanguageModelManager(BaseModel):
         provider = self.get_provider(provider_name)
 
         # 2.在提供者下获取该模型实体
-        print("get_model_class_by_provider_and_model---model_name:", model_name)
         model_entity = provider.get_model_entity(model_name)
 
         return provider.get_model_class(model_entity.model_type)

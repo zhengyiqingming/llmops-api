@@ -103,7 +103,6 @@ class Provider(BaseModel):
 
     def get_model_entity(self, model_name: str) -> Optional[ModelEntity]:
         """根据传递的模型名字获取模型实体信息"""
-        print("get_model_entity--model_entity_map:", self.model_entity_map)
         model_entity = self.model_entity_map.get(model_name, None)
         if model_entity is None:
             raise NotFoundException("该模型实体不存在，请核实后重试")
