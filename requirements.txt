@@ -283,6 +283,8 @@ marshmallow==3.26.0
     #   dataclasses-json
 mdurl==0.1.2
     # via markdown-it-py
+mistune==3.1.2
+    # via -r .\requirements.in
 msgpack==1.1.0
     # via langgraph-checkpoint
 multidict==6.1.0
@@ -497,6 +499,7 @@ typing-extensions==4.12.2
     #   anyio
     #   huggingface-hub
     #   langchain-core
+    #   mistune
     #   multidict
     #   openai
     #   pydantic
