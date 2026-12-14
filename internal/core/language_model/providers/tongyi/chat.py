@@ -18,7 +18,7 @@ class Chat(ChatTongyi, BaseLanguageModel):
 
     # 通过这种方式获取消息token数不会报错
     def _get_encoding_model(self) -> Tuple[str, tiktoken.Encoding]:
-        """重写deepseek获取编码模型名字+模型函数，该类继承OpenAI，词表模型可以使用gpt-3.5-turbo防止出错"""
+        """重写获取编码模型名字+模型函数，该类继承OpenAI，词表模型可以使用gpt-3.5-turbo防止出错"""
         # 1.将月之暗面的词表模型设置为gpt-3.5-turbo
         model = "gpt-3.5-turbo"
 
