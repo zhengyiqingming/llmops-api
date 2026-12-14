@@ -59,6 +59,7 @@ from ..core.agent.entities.agent_entity import AgentConfig
 from ..core.agent.entities.queue_entity import QueueEvent
 from ..core.language_model import LanguageModelManager
 from ..core.language_model.entities.model_entity import ModelParameterType, ModelFeature
+from ..core.language_model.providers.tongyi.chat import Chat
 from ..core.memory import TokenBufferMemory
 from ..core.tools.builtin_tools.providers import BuiltinProviderManager
 from ..entity.ai_entity import OPTIMIZE_PROMPT_TEMPLATE
@@ -92,7 +93,7 @@ class AppService(BaseService):
     def auto_create_app(self, name: str, description: str, account_id: UUID) -> None:
         """根据传递的应用名称、描述、账号id利用AI创建一个Agent智能体"""
         # 1.创建LLM，用于生成icon提示与预设提示词
-        llm = ChatOpenAI(model="qwen-max", temperature=0.5)
+        llm = Chat(model="qwen-max", temperature=0.5)
 
         # 2.创建qwen_image_wrapper包装器
         qwen_image_wrapper = QwenImageWrapper(api_key=os.getenv("DASHSCOPE_API_KEY"))
