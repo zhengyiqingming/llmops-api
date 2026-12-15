@@ -183,6 +183,10 @@ class FunctionCallAgent(BaseAgent):
         generation_type = ""
         try:
             for chunk in llm.stream(state["messages"]):
+                logging.info(
+                    f"_llm_node chunk content={chunk.content!r}, "
+                    f"tool_calls={getattr(chunk, 'tool_calls', None)}"
+                )
                 if is_first_chunk:
                     gathered = chunk
                     is_first_chunk = False
@@ -190,7 +194,7 @@ class FunctionCallAgent(BaseAgent):
                     gathered += chunk
 
                 # 5.检测生成类型是工具参数还是文本生成
-                if not generation_type:
+                if chunk:
                     if chunk.tool_calls:
                         generation_type = "thought"
                     elif chunk.content:
@@ -237,14 +241,13 @@ class FunctionCallAgent(BaseAgent):
         input_token_count = sum(
             len(enc.encode(str(m.content))) for m in state["messages"]
         )
-        # output 侧：兼容 content 为空、gathered 为 None、以及工具调用参数
-        if gathered is None:
-            output_text = ""
-        elif getattr(gathered, "content", ""):
-            output_text = str(gathered.content)
-        else:
-            # 纯工具调用场景：content 为空，但 tool_calls 的参数 JSON 是真实输出
-            output_text = json.dumps(gathered.tool_calls, ensure_ascii=False)
+        # output 侧：考虑content、tool_calls同时存在
+        output_text = ""
+        if getattr(gathered, "content", ""):
+            output_text += str(gathered.content)
+        if getattr(gathered, "tool_calls", ""):
+            # 工具调用场景: tool_calls 的参数 JSON 是真实输出
+            output_text += json.dumps(gathered.tool_calls, ensure_ascii=False)
 
         output_token_count = len(enc.encode(output_text))
 
@@ -256,8 +259,7 @@ class FunctionCallAgent(BaseAgent):
         total_price = (input_token_count * input_price + output_token_count * output_price) * unit
 
         # 11.如果generation_type的最后类型为thought，则添加智能体推理事件
-        print("_llm_node:generation_type", generation_type)
-        if generation_type == "thought":
+        if gathered and getattr(gathered, "tool_calls", None):
             self.agent_queue_manager.publish(state["task_id"], AgentThought(
                 id=id,
                 task_id=state["task_id"],
@@ -280,7 +282,7 @@ class FunctionCallAgent(BaseAgent):
                 latency=(time.perf_counter() - start_at),
             ))
         elif generation_type == "message":
-            # 7.如果generation_type的最后类型为message，则表示已经拿到了最终答案，推送一条空内容用于计算总token+总成本，并停止监听
+            # 只有确实没有 tool_calls 时，才是最终回复,表示已经拿到了最终答案，推送一条空内容用于计算总token+总成本，并停止监听
             self.agent_queue_manager.publish(state["task_id"], AgentThought(
                 id=id,
                 task_id=state["task_id"],

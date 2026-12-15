@@ -501,6 +501,7 @@ class AppService(BaseService):
 
         # 3.获取当前应用的调试会话信息
         debug_conversation = app.debug_conversation
+        print(f"debug_chat--long_term_memory:{debug_conversation.summary}")
 
         # 4.新建一条消息记录
         message = self.create(
@@ -525,7 +526,7 @@ class AppService(BaseService):
         history = token_buffer_memory.get_history_prompt_messages(
             messages_limit=draft_app_config["dialog_round"],
         )
-
+        print(f"debug_chat--debug_chat history count:{len(history)}, history:{history}")
         # 7.将草稿配置中的tools转换成LangChain工具
         tools = self.app_config_service.get_langchain_tools_by_tools_config(draft_app_config["tools"])
 
