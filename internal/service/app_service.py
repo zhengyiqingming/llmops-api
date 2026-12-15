@@ -9,21 +9,17 @@ import io
 import json
 import os
 from datetime import datetime
-from threading import Thread
 from typing import Any, Generator
 from uuid import UUID
 from dataclasses import dataclass
 
 import requests
-from flask import request, current_app, Flask
+from flask import current_app
 
 from injector import inject
-from langchain_community.utilities.dalle_image_generator import DallEAPIWrapper
-from langchain_core.messages import HumanMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableParallel
-from langchain_openai import ChatOpenAI
 from sqlalchemy import func, desc
 from sqlalchemy.orm import joinedload
 from werkzeug.datastructures import FileStorage
@@ -59,7 +55,7 @@ from ..core.agent.entities.agent_entity import AgentConfig
 from ..core.agent.entities.queue_entity import QueueEvent
 from ..core.language_model import LanguageModelManager
 from ..core.language_model.entities.model_entity import ModelParameterType, ModelFeature
-from ..core.language_model.providers.tongyi.chat import Chat
+from ..core.language_model.providers.deepseek.chat import Chat
 from ..core.memory import TokenBufferMemory
 from ..core.tools.builtin_tools.providers import BuiltinProviderManager
 from ..entity.ai_entity import OPTIMIZE_PROMPT_TEMPLATE
@@ -67,9 +63,8 @@ from ..entity.audio_entity import ALLOWED_AUDIO_VOICES
 from ..entity.conversation_entity import InvokeFrom, MessageStatus
 from ..entity.dataset_entity import RetrievalSource
 from ..entity.workflow_entity import WorkflowStatus
-from ..lib.helper import datetime_to_timestamp, remove_fields, get_value_type, generate_random_string
+from ..lib.helper import remove_fields, get_value_type, generate_random_string
 from internal.core.tools.api_tools.providers import ApiProviderManager
-from ..core.tools.api_tools.entities import ToolEntity
 from redis import Redis
 from internal.entity.app_entity import GENERATE_ICON_PROMPT_TEMPLATE
 from ..lib.qwen_image_wrapper import QwenImageWrapper
@@ -93,7 +88,7 @@ class AppService(BaseService):
     def auto_create_app(self, name: str, description: str, account_id: UUID) -> None:
         """根据传递的应用名称、描述、账号id利用AI创建一个Agent智能体"""
         # 1.创建LLM，用于生成icon提示与预设提示词
-        llm = Chat(model="qwen-max", temperature=0.5)
+        llm = Chat(model="deepseek-v4-flash", temperature=0.5)
 
         # 2.创建qwen_image_wrapper包装器
         qwen_image_wrapper = QwenImageWrapper(api_key=os.getenv("DASHSCOPE_API_KEY"))

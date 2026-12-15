@@ -7,7 +7,6 @@
 """
 import json
 from datetime import datetime
-from threading import Thread
 from typing import Generator
 from uuid import UUID
 
@@ -15,9 +14,7 @@ from flask import current_app
 from injector import inject
 from dataclasses import dataclass
 
-from langchain_core.messages import HumanMessage
 from langchain_core.tools import BaseTool, tool
-from langchain_openai import ChatOpenAI
 from sqlalchemy import desc
 from sqlalchemy.orm import joinedload
 
@@ -31,12 +28,12 @@ from internal.core.agent.entities.agent_entity import AgentConfig
 from internal.core.agent.entities.queue_entity import QueueEvent
 from internal.core.memory import TokenBufferMemory
 from ..core.language_model.entities.model_entity import ModelFeature
+from ..core.language_model.providers.deepseek.chat import Chat
 from ..entity.conversation_entity import InvokeFrom, MessageStatus
 from ..schema.assistant_agent_schema import GetAssistantAgentMessageWithPageReq, AssistantAgentChat
 from .faiss_service import FaissService
 from langchain_core.pydantic_v1 import BaseModel, Field
 from internal.task.app_task import auto_create_app
-from internal.core.language_model.providers.tongyi.chat import Chat
 
 
 @inject
@@ -67,9 +64,9 @@ class AssistantAgentService(BaseService):
             status=MessageStatus.NORMAL,
         )
 
-        # 4.使用阿里的通义千问作为辅助Agent的LLM大脑
+        # 4.使用构建的智能体作为辅助Agent的LLM大脑
         llm = Chat(
-            model="qwen-max",
+            model="deepseek-v4-flash",
             temperature=0.8,  # temperature=0.8 是大模型（LLM）采样时的一个随机性/创造性参数。简单说：值越高，输出越随机、越发散；值越低，输出越确定、越保守。
             features=[ModelFeature.TOOL_CALL, ModelFeature.AGENT_THOUGHT, ModelFeature.IMAGE_INPUT],
             metadata={}

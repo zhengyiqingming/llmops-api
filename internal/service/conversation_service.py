@@ -26,7 +26,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
 from ..core.agent.entities.queue_entity import AgentThought, QueueEvent
-from ..core.language_model.providers.tongyi.chat import Chat
+from ..core.language_model.providers.deepseek.chat import Chat
 from ..entity.conversation_entity import (
     SUMMARIZE_TEMPLATE,
     CONVERSATION_NAME_TEMPLATE,
@@ -115,7 +115,7 @@ class ConversationService(BaseService):
         ])
 
         # 2.构建大语言模型实例，并且将大语言模型的温度调低，降低幻觉的概率
-        llm = Chat(model="qwen-max", temperature=0)
+        llm = Chat(model="deepseek-chat", temperature=0)
         structured_llm = llm.with_structured_output(SuggestedQuestions)
 
         # 3.构建链应用
