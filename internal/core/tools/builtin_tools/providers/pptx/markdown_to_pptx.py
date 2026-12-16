@@ -64,7 +64,7 @@ class PPTRenderer(mistune.HTMLRenderer):
             title.text = text.strip()
             title.text_frame.paragraphs[0].font.name = self.font_name
             sub_title.text = "由LLMOps平台生成"
-            self.current_slide = None  # 代表当前页面操作完毕
+            self.current_slide = None  # 代表当前页面操作完毕，封面不接收后续正文。
         else:
             # 4.内容页创建带有标题的空布局页面并更新当前页
             slide_layout = self.prs.slide_layouts[5]
