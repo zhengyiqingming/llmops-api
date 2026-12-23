@@ -63,7 +63,35 @@ class TokenBufferMemory:
             for message in messages:
                 # 每条消息自带一些元数据开销（role, name等），近似加 4 个 token
                 num_tokens += 4
-                num_tokens += len(encoding.encode(message.content))
+
+                content = message.content
+
+                # 纯文本：直接 encode
+                if isinstance(content, str):
+                    num_tokens += len(encoding.encode(content))
+
+                # 多模态：content 是 list，逐块处理
+                elif isinstance(content, list):
+                    for block in content:
+                        if isinstance(block, str):
+                            num_tokens += len(encoding.encode(block))
+                        elif isinstance(block, dict):
+                            block_type = block.get("type", "")
+                            if block_type == "text":
+                                text = block.get("text", "")
+                                if isinstance(text, str):
+                                    num_tokens += len(encoding.encode(text))
+                            elif block_type in ("image_url", "image"):
+                                # 图片按固定 token 估算，避免 base64 撑爆上下文
+                                num_tokens += 85
+                            else:
+                                # 其他块类型兜底
+                                num_tokens += 10
+
+                # 其他类型兜底
+                else:
+                    num_tokens += len(encoding.encode(str(content)))
+
             num_tokens += 2  # 每一个回复还有总体的启动 token
             return num_tokens
 

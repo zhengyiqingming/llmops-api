@@ -8,6 +8,7 @@
 from typing import Tuple
 
 import tiktoken
+# langchain_community在langchain v1版本中已经被遗弃
 from langchain_community.chat_models.tongyi import ChatTongyi
 
 from internal.core.language_model.entities.model_entity import BaseLanguageModel

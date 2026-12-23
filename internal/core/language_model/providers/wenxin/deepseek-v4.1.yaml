@@ -1,0 +1,26 @@
+model: deepseek-v4.1
+label: 千帆多模态模型（DeepSeek V4.1 Flash）
+model_type: chat
+features:
+  - tool_call
+  - agent_thought
+  - image_input
+context_window: 1441792
+max_output_tokens: 393216
+attributes:
+  model: deepseek-v4.1-flash-1214
+parameters:
+  - name: temperature
+    use_template: temperature
+    max: 1
+    default: 0.8
+  - name: top_p
+    use_template: top_p
+  - name: presence_penalty
+    use_template: presence_penalty
+  - name: frequency_penalty
+    use_template: frequency_penalty
+  - name: max_tokens
+    use_template: max_tokens
+    default: 4096
+    max: 393216
