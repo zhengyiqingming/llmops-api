@@ -59,9 +59,9 @@ DEFAULT_MODEL_PARAMETER_TEMPLATE = {
     },
     # 最大生成tokens数
     DefaultModelParameterName.MAX_TOKENS: {
-        "label": "最大标记",
+        "label": "最大输出 Token 数",
         "type": ModelParameterType.INT,
-        "help": "要生成的标记的最大数量，类型为整型",
+        "help": "模型单次回复最多能生成的 token 数量（包含思考过程和最终回答）",
         "required": False,
         "default": None,
         "min": 1,

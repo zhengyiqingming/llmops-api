@@ -8,7 +8,7 @@
 import tiktoken
 from dataclasses import dataclass
 
-from langchain_core.messages import AnyMessage, HumanMessage, AIMessage, trim_messages, get_buffer_string
+from langchain_core.messages import AnyMessage, AIMessage, trim_messages, get_buffer_string
 from sqlalchemy import desc
 
 from internal.entity.conversation_entity import MessageStatus

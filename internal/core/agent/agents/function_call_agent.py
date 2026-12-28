@@ -258,7 +258,7 @@ class FunctionCallAgent(BaseAgent):
         total_token_count = input_token_count + output_token_count
         total_price = (input_token_count * input_price + output_token_count * output_price) * unit
 
-        # 11.如果generation_type的最后类型为thought，则添加智能体推理事件
+        # 11.如果gathered最终包含tool_calls，则添加智能体推理事件
         if gathered and getattr(gathered, "tool_calls", None):
             self.agent_queue_manager.publish(state["task_id"], AgentThought(
                 id=id,
