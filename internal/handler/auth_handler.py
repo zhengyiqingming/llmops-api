@@ -9,7 +9,7 @@ from injector import inject
 from dataclasses import dataclass
 from flask_login import logout_user, login_required
 
-from internal.schema.auth_schema import PasswordLoginReq, PasswordLoginResp
+from internal.schema.auth_schema import SignUpReq, PasswordLoginReq, PasswordLoginResp
 from internal.service import AccountService
 from pkg.response import success_message, validate_error_json, success_json
 
@@ -19,6 +19,18 @@ from pkg.response import success_message, validate_error_json, success_json
 class AuthHandler:
     """LLMOps平台自有授权认证处理器"""
     account_service: AccountService
+
+    def sign_up(self):
+        """账号注册"""
+        # 1.提取请求并校验数据
+        req = SignUpReq()
+        if not req.validate():
+            return validate_error_json(req.errors)
+
+        # 2.调用服务注册账号
+        self.account_service.sign_up(req.email.data, req.password.data)
+
+        return success_message("注册成功，请返回登录")
 
     def password_login(self):
         """账号密码登录"""

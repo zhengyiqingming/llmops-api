@@ -285,6 +285,11 @@ class Router:
             view_func=self.oauth_handler.authorize,
         )
         bp.add_url_rule(
+            "/auth/sign-up",
+            methods=["POST"],
+            view_func=self.auth_handler.sign_up,
+        )
+        bp.add_url_rule(
             "/auth/password-login",
             methods=["POST"],
             view_func=self.auth_handler.password_login,

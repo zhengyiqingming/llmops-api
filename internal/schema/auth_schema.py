@@ -8,8 +8,29 @@
 from flask_wtf import FlaskForm
 from marshmallow import Schema, fields
 from wtforms import StringField
-from wtforms.validators import DataRequired, Email, Length, regexp
+from wtforms.validators import DataRequired, Email, Length, regexp, ValidationError
 from pkg.password import password_pattern
+
+
+class SignUpReq(FlaskForm):
+    """账号注册请求结构"""
+    email = StringField("email", validators=[
+        DataRequired("注册邮箱不能为空"),
+        Email("注册邮箱格式错误"),
+        Length(min=5, max=254, message="注册邮箱长度在5-254个字符"),
+    ])
+    password = StringField("password", validators=[
+        DataRequired("注册密码不能为空"),
+        regexp(regex=password_pattern, message="密码最少包含一个字母，一个数字，并且长度为8-16"),
+    ])
+    password_confirm = StringField("password_confirm", validators=[
+        DataRequired("确认密码不能为空"),
+    ])
+
+    def validate_password_confirm(self, field: StringField) -> None:
+        """校验两次输入的密码是否一致"""
+        if field.data != self.password.data:
+            raise ValidationError("两次输入的密码不一致")
 
 
 class PasswordLoginReq(FlaskForm):

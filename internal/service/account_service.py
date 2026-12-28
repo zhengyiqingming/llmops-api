@@ -54,6 +54,19 @@ class AccountService(BaseService):
         """根据传递的键值对创建账号信息"""
         return self.create(Account, **kwargs)
 
+    def sign_up(self, email: str, password: str) -> Account:
+        """根据传递的邮箱+密码注册账号"""
+        # 1.校验邮箱是否已经被注册
+        account = self.get_account_by_email(email)
+        if account:
+            raise FailException("该邮箱已被注册，请更换邮箱后重试")
+
+        # 2.创建账号，并使用与登录一致的PBKDF2+盐值逻辑加密存储密码
+        account = self.create_account(name=email.split("@")[0][:30], email=email)
+        self.update_password(password, account)
+
+        return account
+
     def update_password(self, password: str, account: Account) -> Account:
         """更新当前账号密码信息"""
         # 1.生成密码随机盐值
