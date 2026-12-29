@@ -8,7 +8,7 @@
 from uuid import UUID
 
 from internal.core.workflow.entities.node_entity import BaseNodeData
-from langchain_core.pydantic_v1 import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 from internal.core.workflow.entities.variable_entity import VariableEntity, VariableValueType, VariableType
 from internal.entity.dataset_entity import RetrievalStrategy
@@ -40,13 +40,16 @@ class DatasetRetrievalNodeData(BaseNodeData):
     # )
     # 经过验证后，outputs 会被强制改为：
     # outputs = [VariableEntity(name="combine_documents", value={"type": VariableValueType.GENERATED})]
-    @validator("outputs", pre=True)
+    @field_validator("outputs", mode="before")
+    @classmethod
     def validate_outputs(cls, value: list[VariableEntity]):
         return [
             VariableEntity(name="combine_documents", value={"type": VariableValueType.GENERATED}),
         ]
 
-    @validator("inputs")
+    @field_validator("inputs")
+
+    @classmethod
     def validate_inputs(cls, value: list[VariableEntity]):
         """校验输入变量信息"""
         # 1.判断是否只有一个输入变量，如果有多个则抛出错误

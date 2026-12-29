@@ -9,8 +9,7 @@ import os.path
 from typing import Union, Type, Any, Optional
 
 import yaml
-from langchain_core.prompts.string import DEFAULT_VALIDATOR_MAPPING
-from langchain_core.pydantic_v1 import BaseModel, Field, root_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from internal.exception import FailException, NotFoundException
 from .model_entity import ModelType, ModelEntity, BaseLanguageModel
@@ -36,15 +35,16 @@ class Provider(BaseModel):
     model_entity_map: dict[str, ModelEntity] = Field(default_factory=dict)  # 模型实体映射
     model_class_map: dict[str, Union[None, Type[BaseLanguageModel]]] = Field(default_factory=dict)  # 模型类映射
 
-    class Config:
-        arbitrary_types_allowed = True  # 给 Provider 类加配置，让 pydantic 跳过对任意类型的深度校验：
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,  # 给 Provider 类加配置，让 pydantic 跳过对任意类型的深度校验
+    )
 
     # 当Provider类进行调用时，只要传递了name、position、provider_entity就会完成model_entity_map、model_class_map数据的填充
-    @root_validator(pre=False, skip_on_failure=True)
-    def validate_provider(cls, provider: dict[str, Any]) -> dict[str, Any]:
+    @model_validator(mode="after")
+    def validate_provider(self) -> "Provider":
         """服务提供者校验器，利用校验器完成该服务提供者的实体与类实例化"""
         # 1.获取服务提供商的实体
-        provider_entity = provider["provider_entity"]
+        provider_entity = self.provider_entity
 
         # 2.动态导入服务提供商的模型类
         for model_type in provider_entity.supported_model_types:
@@ -52,7 +52,7 @@ class Provider(BaseModel):
             type_value = model_type.value if hasattr(model_type, 'value') else str(model_type)
             # 3.将类型的第一个字符转换成大写，其他不变，并构建类映射
             symbol_name = type_value[0].upper() + type_value[1:]
-            provider["model_class_map"][model_type] = dynamic_import(
+            self.model_class_map[model_type] = dynamic_import(
                 f"internal.core.language_model.providers.{provider_entity.name}.{type_value}",
                 symbol_name,
             )
@@ -90,8 +90,8 @@ class Provider(BaseModel):
 
                 # 12.修改对应模版的yaml数据，并创建ModelEntity,随后传递给provider
                 model_yaml_data["parameters"] = parameters
-                provider["model_entity_map"][model_name] = ModelEntity(**model_yaml_data)
-        return provider
+                self.model_entity_map[model_name] = ModelEntity(**model_yaml_data)
+        return self
 
     def get_model_class(self, model_type: ModelType) -> Optional[Type[BaseLanguageModel]]:
         """根据传递的模型类型获取该提供者的模型类"""

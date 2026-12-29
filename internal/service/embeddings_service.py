@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from langchain_community.storage import RedisStore
 from langchain_core.embeddings import Embeddings
-from langchain.embeddings import CacheBackedEmbeddings
+from langchain_classic.embeddings import CacheBackedEmbeddings
 from redis import Redis
 from langchain_openai import OpenAIEmbeddings
 import tiktoken
@@ -38,16 +38,16 @@ class EmbeddingsService:
         #     },
         # )
         self._embeddings = OpenAIEmbeddings(
-            api_key=os.getenv("DASHSCOPE_API_KEY"),
-            base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
-            model="text-embedding-v3",  # 阿里云目前主流且好用的向量化模型
+            api_key=os.getenv("QIANFAN_API_KEY"),
+            base_url="https://qianfan.baidubce.com/v2",
+            model="bge-large-zh",  # 求中文效果和性价比，bge-large-zh 是常见选择
             check_embedding_ctx_length=False
         )
         # self._embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
         self._cache_backed_embeddings = CacheBackedEmbeddings.from_bytes_store(
             self._embeddings,
             self._store,
-            namespace="embeddings",
+            namespace="embeddings_baidu",
         )
 
     @classmethod

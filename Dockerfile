@@ -1,42 +1,60 @@
-# 使用Debian 12的Python 3.10版本作为基础镜像
-FROM python:3.10-slim-bookworm AS base
+# 使用 Debian 12 + Python 3.12 作为基础镜像（项目已切换到 uv + Python 3.12）
+FROM python:3.12-slim-bookworm AS base
 
-# 将requirements.txt拷贝到根目录下
-COPY requirements.txt .
+# Python / uv 运行环境配置
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/app/api/.venv \
+    TZ=Asia/Shanghai
 
-# 构建缓存并使用pip安装严格版本的requirements.txt
-RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --prefix=/pkg -r requirements.txt
+# 安装运行期系统依赖：
+# - libgomp1：torch / sentence-transformers 运行依赖
+# - libmagic1：unstructured 文件解析依赖
+# - libgl1 / libglib2.0-0：Pillow / 图像处理相关依赖
+# - tzdata：容器时区
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libgomp1 \
+        libmagic1 \
+        libgl1 \
+        libglib2.0-0 \
+        tzdata \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# 安装 uv
+RUN pip install --no-cache-dir uv
+
+WORKDIR /app/api
+
+# 先拷贝依赖描述文件，充分利用 Docker 构建缓存
+COPY pyproject.toml uv.lock .python-version ./
+
+# 使用锁文件同步生产依赖（不含开发依赖），保证部署环境可复现
+RUN uv sync --frozen --no-dev --no-install-project
 
 # 二阶段生产环境构建
 FROM base AS production
 
-# 设置工作目录
-WORKDIR /app/api
+# Flask 运行环境
+ENV FLASK_APP=app/http/app.py \
+    FLASK_ENV=production \
+    FLASK_DEBUG=0 \
+    NLTK_DATA=/app/api/internal/core/unstructured/nltk_data \
+    HF_ENDPOINT=https://hf-mirror.com \
+    PATH="/app/api/.venv/bin:$PATH"
 
-# 定义环境变量
-#入口文件
-ENV FLASK_APP=app/http/app.py
-#生产环境
-ENV FLASK_ENV=production
-#非调试模式
-ENV FLASK_DEBUG=0
-ENV NLTK_DATA=/app/api/internal/core/unstructured/nltk_data
-ENV HF_ENDPOINT=https://hf-mirror.com
-
-# 设置容器时区为中国标准时间，避免时区错误
-ENV TZ Asia/Shanghai
-
-# 拷贝第三方依赖包+当前文件夹的源码文件
-COPY --from=base /pkg /usr/local
+# 拷贝源码
 COPY . /app/api
 
-# 拷贝运行脚本并设置脚本的可执行权限
+# 拷贝运行脚本并设置可执行权限
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-# 暴露5001端口
+# 暴露 API 端口（仅容器网络内使用，由网关 nginx 反代）
 EXPOSE 5001
 
-# 运行脚本并启动项目
 ENTRYPOINT ["/bin/bash", "/entrypoint.sh"]

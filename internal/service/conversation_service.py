@@ -26,7 +26,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
 from ..core.agent.entities.queue_entity import AgentThought, QueueEvent
-from ..core.language_model.providers.deepseek.chat import Chat
+from ..core.language_model.providers.wenxin.chat import Chat
 from ..entity.conversation_entity import (
     SUMMARIZE_TEMPLATE,
     CONVERSATION_NAME_TEMPLATE,
@@ -52,7 +52,10 @@ class ConversationService(BaseService):
         prompt = ChatPromptTemplate.from_template(SUMMARIZE_TEMPLATE)
 
         # 2.构建大语言模型实例，并且将大语言模型的温度调低，降低幻觉的概率
-        llm = ChatOpenAI(model="deepseek-chat", temperature=0.5)
+        llm = Chat(
+            model="deepseek-v4-pro",
+            temperature=0.8,  # temperature=0.8 是大模型（LLM）采样时的一个随机性/创造性参数。简单说：值越高，输出越随机、越发散；值越低，输出越确定、越保守。
+        )
 
         # 3.构建链应用
         summary_chain = prompt | llm | StrOutputParser()
@@ -75,7 +78,10 @@ class ConversationService(BaseService):
         ])
 
         # 2.构建大语言模型实例，并且将大语言模型的温度调低，降低幻觉的概率
-        llm = ChatOpenAI(model="deepseek-chat", temperature=0)
+        llm = Chat(
+            model="deepseek-v4-pro",
+            temperature=0.8,  # temperature=0.8 是大模型（LLM）采样时的一个随机性/创造性参数。简单说：值越高，输出越随机、越发散；值越低，输出越确定、越保守。
+        )
         stuctured_llm = llm.with_structured_output(ConversationInfo)
 
         # 3.构建链应用
@@ -115,7 +121,10 @@ class ConversationService(BaseService):
         ])
 
         # 2.构建大语言模型实例，并且将大语言模型的温度调低，降低幻觉的概率
-        llm = Chat(model="deepseek-chat", temperature=0)
+        llm = Chat(
+            model="deepseek-v4-pro",
+            temperature=0.8,  # temperature=0.8 是大模型（LLM）采样时的一个随机性/创造性参数。简单说：值越高，输出越随机、越发散；值越低，输出越确定、越保守。
+        )
         structured_llm = llm.with_structured_output(SuggestedQuestions)
 
         # 3.构建链应用

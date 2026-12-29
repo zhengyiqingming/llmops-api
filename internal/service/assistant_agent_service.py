@@ -28,11 +28,11 @@ from internal.core.agent.entities.agent_entity import AgentConfig
 from internal.core.agent.entities.queue_entity import QueueEvent
 from internal.core.memory import TokenBufferMemory
 from ..core.language_model.entities.model_entity import ModelFeature
-from ..core.language_model.providers.deepseek.chat import Chat
+from ..core.language_model.providers.wenxin.chat import Chat
 from ..entity.conversation_entity import InvokeFrom, MessageStatus
 from ..schema.assistant_agent_schema import GetAssistantAgentMessageWithPageReq, AssistantAgentChat
 from .faiss_service import FaissService
-from langchain_core.pydantic_v1 import BaseModel, Field
+from pydantic import BaseModel, Field
 from internal.task.app_task import auto_create_app
 
 
@@ -66,7 +66,7 @@ class AssistantAgentService(BaseService):
 
         # 4.使用构建的智能体作为辅助Agent的LLM大脑
         llm = Chat(
-            model="deepseek-v4-flash",
+            model="deepseek-v4-pro",
             temperature=0.8,  # temperature=0.8 是大模型（LLM）采样时的一个随机性/创造性参数。简单说：值越高，输出越随机、越发散；值越低，输出越确定、越保守。
             features=[ModelFeature.TOOL_CALL, ModelFeature.AGENT_THOUGHT, ModelFeature.IMAGE_INPUT],
             metadata={}
@@ -149,7 +149,7 @@ class AssistantAgentService(BaseService):
                 "message_id": str(message.id),
                 "task_id": str(agent_thought.task_id),
             }
-            yield f"event:{agent_thought.event}\ndata:{json.dumps(data)}\n\n"
+            yield f"event:{agent_thought.event.value}\ndata:{json.dumps(data)}\n\n"
 
         # 22.将消息以及推理过程添加到数据库
         self.conversation_service.save_agent_thoughts(

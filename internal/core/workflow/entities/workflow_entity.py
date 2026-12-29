@@ -10,7 +10,7 @@ from collections import defaultdict, deque
 from typing import Any, TypedDict, Annotated
 from uuid import UUID
 
-from langchain_core.pydantic_v1 import BaseModel, Field, root_validator
+from pydantic import BaseModel, Field, model_validator
 
 from internal.core.workflow.entities.edge_entity import BaseEdgeData
 from internal.core.workflow.entities.node_entity import NodeResult, BaseNodeData, NodeType
@@ -50,7 +50,8 @@ class WorkflowConfig(BaseModel):
     nodes: list[BaseNodeData] = Field(default_factory=list)  # 工作流对应的节点列表信息
     edges: list[BaseEdgeData] = Field(default_factory=list)  # 工作流对应的边列表信息
 
-    @root_validator(pre=True)  # 在进行构造之前就进行校验
+    @model_validator(mode="before")  # 在进行构造之前就进行校验
+    @classmethod
     def validate_workflow_config(cls, values: dict[str, Any]):
         """自定义校验函数，用于校验工作流配置中的所有参数信息"""
         # 1.获取工作流名字name，并校验是否符合规则

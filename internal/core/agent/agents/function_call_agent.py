@@ -205,6 +205,14 @@ class FunctionCallAgent(BaseAgent):
                     # 7.提取片段内容，并检测是否开启输出审核
                     review_config = self.agent_config.review_config
                     content = chunk.content
+                    # 兼容LangChain v1的content blocks结构，统一转换为文本
+                    if isinstance(content, list):
+                        content = "".join(
+                            block.get("text", "") for block in content if isinstance(block, dict)
+                        )
+                    # 空片段不推送，避免前端出现内容为空的智能体消息
+                    if not content:
+                        continue
                     if review_config["enable"] and review_config["outputs_config"]["enable"]:
                         for keyword in review_config["keywords"]:
                             content = re.sub(re.escape(keyword), "**", content, flags=re.IGNORECASE)

@@ -8,10 +8,10 @@
 import mimetypes
 import os.path
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, get_args
 
 from injector import inject
-from langchain_core.pydantic_v1 import BaseModel
+from pydantic import BaseModel
 from flask import current_app
 
 from internal.core.tools.builtin_tools.categories import BuiltinCategoryManager
@@ -125,11 +125,16 @@ class BuiltinToolService:
         """根据传入的工具获取inputs信息"""
         inputs = []
         if hasattr(tool, "args_schema") and issubclass(tool.args_schema, BaseModel):
-            for filed_name, model_field in tool.args_schema.__fields__.items():
+            for field_name, model_field in tool.args_schema.model_fields.items():
+                # 兼容Optional[str]等联合类型，取第一个非None类型作为展示类型
+                annotation = model_field.annotation
+                args = [arg for arg in get_args(annotation) if arg is not type(None)]
+                if args:
+                    annotation = args[0]
                 inputs.append({
-                    "name": filed_name,
-                    "description": model_field.field_info.description or "",
-                    "required": model_field.required,
-                    "type": model_field.outer_type_.__name__,
+                    "name": field_name,
+                    "description": model_field.description or "",
+                    "required": model_field.is_required(),
+                    "type": getattr(annotation, "__name__", str(annotation)),
                 })
         return inputs

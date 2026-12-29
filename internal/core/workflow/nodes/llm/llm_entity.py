@@ -8,7 +8,7 @@
 from typing import Any
 
 from internal.core.workflow.entities.node_entity import BaseNodeData
-from langchain_core.pydantic_v1 import Field, validator
+from pydantic import Field, field_validator
 
 from internal.core.workflow.entities.variable_entity import VariableEntity, VariableValueType
 from internal.entity.app_entity import DEFAULT_APP_CONFIG
@@ -28,7 +28,9 @@ class LLMNodeData(BaseNodeData):
         ]
     )
 
-    @validator("outputs", pre=True)
+    @field_validator("outputs", mode="before")
+
+    @classmethod
     def validate_outputs(cls, value: list[VariableEntity]):
         return [
             VariableEntity(name="output", value={"type": VariableValueType.GENERATED})

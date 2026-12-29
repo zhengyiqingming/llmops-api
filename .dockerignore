@@ -2,6 +2,7 @@
 .git
 .idea
 venv
+.venv
 node_modules
 __pycache__
 *.pyc
@@ -9,3 +10,4 @@ __pycache__
 *.pyd
 .DS_Store
 storage
+tmp

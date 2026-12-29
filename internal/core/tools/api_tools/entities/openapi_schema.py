@@ -42,6 +42,7 @@ class OpenAPISchema(BaseModel):
     paths: dict[str, dict] = Field(default_factory=dict, validate_default=True, description="工具提供者的路径参数字典")
 
     @field_validator("server", mode="before")
+    @classmethod
     def validate_server(cls, server: str) -> str:
         """校验server数据"""
         if server is None or server == "":
@@ -49,6 +50,7 @@ class OpenAPISchema(BaseModel):
         return server
 
     @field_validator("description", mode="before")
+    @classmethod
     def validate_description(cls, description: str) -> str:
         """校验description信息"""
         if description is None or description == "":
@@ -56,6 +58,7 @@ class OpenAPISchema(BaseModel):
         return description
 
     @field_validator("paths", mode="before")
+    @classmethod
     def validate_paths(cls, paths: dict[str, dict]) -> dict[str, str]:
         """校验paths信息，涵盖：方法调用、operationId唯一标识、parameters校验"""
         # 1.paths不能为空且类型为字典

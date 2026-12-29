@@ -14,9 +14,6 @@ import requests
 from injector import inject
 from dataclasses import dataclass
 
-from pip._internal.utils import temp_dir
-from sqlalchemy.dialects.mysql.mariadb import loader
-
 from internal.model import UploadFile
 from internal.service import CosService
 from langchain_core.documents import Document as LCDocument

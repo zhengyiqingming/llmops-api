@@ -24,9 +24,9 @@ from langchain_core.documents import Document as LCDocument
 from ..exception import NotFoundException
 from ..lib.helper import conbine_documents
 from ..model import Dataset, DatasetQuery, Segment, Account
-from langchain.retrievers import EnsembleRetriever
+from langchain_classic.retrievers import EnsembleRetriever
 from langchain_core.tools import BaseTool, tool
-from langchain_core.pydantic_v1 import BaseModel, Field
+from pydantic import BaseModel, Field
 
 
 @inject

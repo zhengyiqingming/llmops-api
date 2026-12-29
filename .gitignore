@@ -4,4 +4,8 @@ storage/log
 storage/memory
 .idea/*
 venv/*
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
 test/storage/*

@@ -18,7 +18,7 @@ from rich import segment
 from internal.model import KeywordTable, Segment
 from pkg.sqlalchemy import SQLAlchemy
 from internal.service import JiebaService
-from langchain_core.pydantic_v1 import Field
+from pydantic import Field
 
 
 class FullTextRetriever(BaseRetriever):

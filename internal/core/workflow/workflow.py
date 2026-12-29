@@ -8,7 +8,7 @@
 from typing import Any, Optional, Iterator
 
 from flask import current_app
-from langchain_core.pydantic_v1 import PrivateAttr, BaseModel, Field, create_model
+from pydantic import PrivateAttr, BaseModel, Field, create_model
 from langchain_core.runnables import RunnableConfig
 from langchain_core.runnables.utils import Input, Output
 from langchain_core.tools import BaseTool
@@ -174,7 +174,7 @@ class Workflow(BaseTool):
         if isinstance(input, dict):
             input_dict = input
         elif isinstance(input, BaseModel):
-            input_dict = input.dict()
+            input_dict = input.model_dump()
         else:
             input_dict = {"input": input}
 

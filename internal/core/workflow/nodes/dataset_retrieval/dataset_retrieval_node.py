@@ -10,7 +10,7 @@ from typing import Optional, Any
 from uuid import UUID
 
 from flask import Flask
-from langchain_core.pydantic_v1 import PrivateAttr
+from pydantic import PrivateAttr
 from langchain_core.runnables import RunnableConfig
 
 from internal.core.workflow.entities.node_entity import NodeResult, NodeStatus
@@ -49,7 +49,7 @@ class DatasetRetrievalNode(BaseNode):
             flask_app=flask_app,
             dataset_ids=self.node_data.dataset_ids,
             account_id=account_id,
-            **self.node_data.retrieval_config.dict()
+            **self.node_data.retrieval_config.model_dump()
         )
 
     def invoke(self, state: WorkflowState, config: Optional[RunnableConfig] = None) -> WorkflowState:

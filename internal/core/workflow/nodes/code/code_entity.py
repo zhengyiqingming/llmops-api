@@ -8,7 +8,7 @@
 
 from internal.core.workflow.entities.node_entity import BaseNodeData
 from internal.core.workflow.entities.variable_entity import VariableEntity
-from langchain_core.pydantic_v1 import Field
+from pydantic import Field
 
 # 默认的代码
 DEFAULT_CODE = """

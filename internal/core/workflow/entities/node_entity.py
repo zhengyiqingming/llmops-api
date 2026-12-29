@@ -9,10 +9,10 @@ from enum import Enum
 from typing import Any
 from uuid import UUID
 
-from langchain_core.pydantic_v1 import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class NodeType(Enum):
+class NodeType(str, Enum):
     """节点类型枚举"""
     START = "start"
     LLM = "llm"
@@ -22,9 +22,6 @@ class NodeType(Enum):
     HTTP_REQUEST = "http_request"
     TEMPLATE_TRANSFORM = "template_transform"
     END = "end"
-
-    class Config:
-        use_enum_values = True  # 自动将枚举转换为值
 
 
 class BaseNodeData(BaseModel):
@@ -39,11 +36,12 @@ class BaseNodeData(BaseModel):
     node_type: NodeType  # 节点类型
     title: str = ""  # 节点标题，数值也必须唯一
     description: str = ""  # 节点描述信息
-    position: Position = Field(default_factory=lambda: {"x": 0, "y": 0})  # 节点对应的坐标信息
+    position: Position = Field(default_factory=Position)  # 节点对应的坐标信息
 
-    class Config:
-        use_enum_values = True  # 自动将枚举转换为值
-        allow_population_by_field_name = True  # 允许通过字段名进行赋值（这时字段名和别名都可以赋值了）
+    model_config = ConfigDict(
+        use_enum_values=True,  # 自动将枚举转换为值
+        populate_by_name=True,  # 允许通过字段名进行赋值（这时字段名和别名都可以赋值了）
+    )
 
 
 class NodeStatus(str, Enum):
@@ -62,9 +60,10 @@ class NodeResult(BaseModel):
     latency: float = 0  # 节点响应耗时
     error: str = ""  # 节点运行错误信息
 
-    class Config:
-        use_enum_values = True  # 自动将枚举转换为值
-        json_encoders = {
+    model_config = ConfigDict(
+        use_enum_values=True,  # 自动将枚举转换为值
+        json_encoders={
             NodeType: lambda v: v.value if hasattr(v, 'value') else str(v),
             NodeStatus: lambda v: v.value if hasattr(v, 'value') else str(v),
-        }
+        },
+    )

@@ -19,7 +19,7 @@ from internal.exception import FailException
 from .agent_queue_manager import AgentQueueManager
 from langchain_core.runnables import Runnable, RunnableConfig
 from langchain_core.load import Serializable
-from langchain_core.pydantic_v1 import PrivateAttr
+from pydantic import ConfigDict, PrivateAttr
 
 
 class BaseAgent(Serializable, Runnable):
@@ -27,12 +27,14 @@ class BaseAgent(Serializable, Runnable):
     # 实现langchain的两大核心类：Serializable, Runnable组件，就变成Runnable可运行组件
     llm: BaseLanguageModel
     agent_config: AgentConfig
+    name: Optional[str] = None  # 兼容LangChain v1 Runnable新增的name注解，避免被Pydantic当作必填字段
     _agent: CompiledStateGraph = PrivateAttr(None)  # 属性定义成PrivateAttr(None)，让子类也能使用这个属性
     _agent_queue_manager: AgentQueueManager = PrivateAttr(None)  # “_”表示私有变量
 
-    class Config:
+    model_config = ConfigDict(
         # 允许传递私有属性，私有属性允许接收任意类型，且不需要校验私有属性
-        arbitrary_types_allowed = True
+        arbitrary_types_allowed=True,
+    )
 
     def __init__(
             self,
