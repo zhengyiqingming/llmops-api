@@ -52,8 +52,8 @@ COPY . /app/api
 
 # 预装 spaCy 模型，避免运行时联网下载
 COPY en_core_web_sm-3.8.0-py3-none-any.whl /tmp/
-RUN /app/api/.venv/bin/pip install --no-cache-dir /tmp/en_core_web_sm-3.8.0-py3-none-any.whl \
-    && rm -f /tmp/en_core_web_sm-3.8.0-py3-none-any.whl
+RUN uv pip install --python /app/api/.venv/bin/python --no-cache-dir /tmp/en_core_web_sm-3.8.0-py3-none-any.whl \
+    && rm -f /tmp/en_core_web_sm-3.8.0-py3-none-any.whl \
 
 # 拷贝运行脚本并设置可执行权限
 COPY docker/entrypoint.sh /entrypoint.sh
