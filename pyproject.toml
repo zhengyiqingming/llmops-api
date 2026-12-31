@@ -67,6 +67,8 @@ dependencies = [
     "gunicorn>=23.0.0",
     # 微信公众号开发
     "wechatpy>=1.8.18",
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
 ]
 
 [dependency-groups]
