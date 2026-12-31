@@ -17,7 +17,9 @@ def _get_env(key: str) -> Any:
 
 def _get_bool_env(key: str) -> bool:
     """从环境变量中获取布尔类型的配置项，如果找不到返回默认值"""
-    value: str = _get_env(key)
+    value: Any = _get_env(key)
+    if isinstance(value, bool):
+        return value
     return value.lower() == "true" if value is not None else False
 
 

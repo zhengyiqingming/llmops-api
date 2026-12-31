@@ -33,7 +33,7 @@ class Provider(BaseModel):
     position: int  # 服务提供商的位置信息
     provider_entity: ProviderEntity  # 模型提供商实体
     model_entity_map: dict[str, ModelEntity] = Field(default_factory=dict)  # 模型实体映射
-    model_class_map: dict[str, Union[None, Type[BaseLanguageModel]]] = Field(default_factory=dict)  # 模型类映射
+    model_class_map: dict[str, Union[None, Type[Any]]] = Field(default_factory=dict)  # 模型类映射
 
     model_config = ConfigDict(
         arbitrary_types_allowed=True,  # 给 Provider 类加配置，让 pydantic 跳过对任意类型的深度校验
@@ -93,7 +93,7 @@ class Provider(BaseModel):
                 self.model_entity_map[model_name] = ModelEntity(**model_yaml_data)
         return self
 
-    def get_model_class(self, model_type: ModelType) -> Optional[Type[BaseLanguageModel]]:
+    def get_model_class(self, model_type: ModelType) -> Optional[Type[Any]]:
         """根据传递的模型类型获取该提供者的模型类"""
         # 获取的模型类是没有实例化的，所以必须加上Type来进行声明
         model_class = self.model_class_map.get(model_type, None)

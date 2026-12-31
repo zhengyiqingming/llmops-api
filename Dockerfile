@@ -23,6 +23,8 @@ RUN apt-get update \
         libglib2.0-0 \
         tzdata \
         curl \
+        poppler-utils \
+        libreoffice \
     && rm -rf /var/lib/apt/lists/*
 
 # 安装 uv

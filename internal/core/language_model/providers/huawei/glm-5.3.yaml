@@ -1,0 +1,25 @@
+model: GLM-5.3
+label: 华为聊天旗舰模型（GLM-5.3）
+model_type: chat
+features:
+  - tool_call
+  - agent_thought
+context_window: 128000
+max_output_tokens: 16384
+attributes:
+  model: GLM-5.3
+parameters:
+  - name: temperature
+    use_template: temperature
+    max: 1
+    default: 0.8
+  - name: top_p
+    use_template: top_p
+  - name: presence_penalty
+    use_template: presence_penalty
+  - name: frequency_penalty
+    use_template: frequency_penalty
+  - name: max_tokens
+    use_template: max_tokens
+    default: 4096
+    max: 16384

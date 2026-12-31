@@ -1,0 +1,28 @@
+model: qwen-image
+label: 华为文生图（qwen-image）
+model_type: image
+features: []
+context_window: 2048
+max_output_tokens: 0
+attributes:
+  model: qwen-image
+parameters:
+  - name: size
+    label: 图片尺寸
+    type: string
+    help: 生成图片的分辨率，例如1024x1024
+    default: "1024x1024"
+    options:
+      - label: 1024x1024
+        value: 1024x1024
+      - label: 1280x720
+        value: 1280x720
+      - label: 720x1280
+        value: 720x1280
+  - name: n
+    label: 生成数量
+    type: int
+    help: 单次请求生成的图片数量
+    default: 1
+    min: 1
+    max: 4

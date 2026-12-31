@@ -27,6 +27,14 @@
   background: "#FFFFFF"
   supported_model_types:
     - chat
+- name: huawei
+  label: 华为云
+  description: 华为云MaaS提供的大模型（OpenAI兼容中转站），例如DeepSeek V4.1 Flash、DeepSeek V4 Pro、GLM-5.3和qwen-image。
+  icon: icon.svg
+  background: "#FFFFFF"
+  supported_model_types:
+    - chat
+    - image
 - name: ollama
   label: Ollama
   description: Ollama提供的本地离线大语言模型，例如qwen3.8:latest等。

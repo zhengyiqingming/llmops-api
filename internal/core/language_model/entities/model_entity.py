@@ -27,6 +27,7 @@ class ModelType(str, Enum):
     """模型类型枚举"""
     CHAT = "chat"  # 聊天模型
     COMPLETION = "completion"  # 文本生成模型
+    IMAGE = "image"  # 文生图模型
 
 
 class ModelParameterType(str, Enum):
