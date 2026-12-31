@@ -25,18 +25,27 @@ RUN apt-get update \
         curl \
         poppler-utils \
         libreoffice \
+        tesseract-ocr \
+        tesseract-ocr-chi-sim \
+        tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/*
 
 # 安装 uv
-RUN pip install --no-cache-dir uv
+RUN pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple \
+    && pip install --no-cache-dir uv
 
 WORKDIR /app/api
 
 # 先拷贝依赖描述文件，充分利用 Docker 构建缓存
 COPY pyproject.toml uv.lock .python-version ./
 
-# 使用锁文件同步生产依赖（不含开发依赖），保证部署环境可复现
+# 使用锁文件安装生产依赖（不含开发依赖），保证部署环境可复现
 RUN uv sync --frozen --no-dev --no-install-project
+
+# 预装 spaCy 模型，避免运行时联网下载
+COPY en_core_web_sm-3.8.0-py3-none-any.whl /tmp/
+RUN uv pip install --python /app/api/.venv/bin/python --no-cache-dir /tmp/en_core_web_sm-3.8.0-py3-none-any.whl \
+    && rm -f /tmp/en_core_web_sm-3.8.0-py3-none-any.whl
 
 # 二阶段生产环境构建
 FROM base AS production
@@ -51,11 +60,6 @@ ENV FLASK_APP=app/http/app.py \
 
 # 拷贝源码
 COPY . /app/api
-
-# 预装 spaCy 模型，避免运行时联网下载
-COPY en_core_web_sm-3.8.0-py3-none-any.whl /tmp/
-RUN uv pip install --python /app/api/.venv/bin/python --no-cache-dir /tmp/en_core_web_sm-3.8.0-py3-none-any.whl \
-    && rm -f /tmp/en_core_web_sm-3.8.0-py3-none-any.whl
 
 # 拷贝运行脚本并设置可执行权限
 COPY docker/entrypoint.sh /entrypoint.sh
